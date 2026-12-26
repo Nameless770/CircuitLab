@@ -530,6 +530,7 @@ format, and what the worker pool does when it is busy.
 - **Prisma is pinned to 7.10.1,** the latest release of Prisma 7. `npm audit` reports serious advisories in
   the Prisma CLI's own dependencies: `mysql2`, which a PostgreSQL project never loads, and `effect`, which only
   reads `prisma.config.ts`. Prisma pins both, so they wait for its next release ([.trivyignore](.trivyignore)).
+  Whatever else it reports belongs to `electron-builder`, which only runs to make the desktop app's installer.
 - **Passwords use the `argon2` package,** which ships prebuilt native binaries and handles the
   standard hash format. Node 24 also has a built-in `crypto.argon2`, but it returns raw bytes,
   leaving that format to the caller.

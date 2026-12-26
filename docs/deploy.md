@@ -333,7 +333,8 @@ own proxy, and a migration run (the command of `migrate` in
 Every push to `main` that passes the tests is also deployed to the
 [GitOps platform](https://github.com/Nameless770/GitOps), a small Kubernetes server on the owner's own
 computer. There it runs at http://circuitlab.localhost:8090, with a health check, an alert and a dashboard.
-That address works on that computer only: it doesn't put CircuitLab online.
+That address works on that computer only: it doesn't put CircuitLab online. The desktop app there can use
+it too: Settings, then the server address.
 
 - **What runs there** is in one file, [sites/circuitlab.yaml](https://github.com/Nameless770/GitOps/blob/main/sites/circuitlab.yaml):
   the API, the worker, PostgreSQL and Redis, as in [docker-compose.yml](../docker-compose.yml).

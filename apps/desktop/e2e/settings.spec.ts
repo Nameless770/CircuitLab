@@ -4,6 +4,8 @@ import { expect, savedSettings, test } from "./fixtures";
 test.use({ saveServers: false });
 
 test("the server address is checked, saved without a trailing slash, and used", async ({ ui, api, profileDir }) => {
+  // This computer by a name of its own, as the GitOps platform gives it. Windows can't look such a name up.
+  const url = api.url.replace("127.0.0.1", "circuitlab.localhost");
   await ui.go("#/settings");
   const address = ui.page.getByLabel("Server address");
   // The browser itself refuses things that aren't URLs at all (the field is type="url"); an
@@ -11,10 +13,10 @@ test("the server address is checked, saved without a trailing slash, and used", 
   await address.fill("ftp://example.com");
   await ui.page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(ui.page.getByText("must start with http:// or https://")).toBeVisible();
-  await address.fill(`${api.url}/`);
+  await address.fill(`${url}/`);
   await ui.page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(ui.page.getByText(`Server online at ${api.url} `)).toBeVisible();
-  expect(savedSettings(profileDir).apiUrl).toBe(api.url);
+  await expect(ui.page.getByText(`Server online at ${url} `)).toBeVisible();
+  expect(savedSettings(profileDir).apiUrl).toBe(url);
   await expect(ui.page.locator(".sidebar")).toContainText("Server online");
   await ui.shot("settings");
 });

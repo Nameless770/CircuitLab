@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import { createWriteStream, readFileSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -35,6 +36,11 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 // at a throwaway folder, so they never touch your real profile.
 const userDataDir = process.env["CIRCUITLAB_USER_DATA_DIR"];
 if (userDataDir !== undefined) app.setPath("userData", userDataDir);
+
+// A name ending in .localhost always means this computer. Browsers know that; Node asks Windows, which doesn't.
+dns.lookup = new Proxy(dns.lookup, {
+  apply: (lookup, self, [name, ...rest]) => Reflect.apply(lookup, self, [name.endsWith(".localhost") ? "localhost" : name, ...rest]),
+});
 
 // Our own URL scheme, app://circuitlab/..., where the window's page always comes from. It has to
 // be registered before the app is ready. "standard" and "secure" make it behave like https

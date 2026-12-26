@@ -103,6 +103,12 @@ change, not even CORS headers.
 process did it in the built app. Two places doing one job have to agree, and only the main
 process can read the Settings, so now it does the job alone, in both.
 
+**Names ending in `.localhost`** always mean this computer. Browsers know that, but Node asks Windows,
+which doesn't. So the main process looks up `localhost` for them ([main.ts](../apps/desktop/electron/main.ts)),
+and the app reaches such a server, for example [the one on the GitOps platform](deploy.md#on-the-gitops-platform).
+Electron's `net.fetch` knows these names by itself, but it is Chromium's, which sends at most 6 requests at a
+time to one server: a few unfinished downloads would hold up everything else.
+
 **Settings.** The server address is saved in `settings.json` in the app's data folder. The
 Settings screen checks it before saving: it must be an `http://` or `https://` address
 (`normalizeApiUrl` in [helpers.ts](../apps/desktop/electron/helpers.ts)). Accounts belong to a
@@ -213,7 +219,7 @@ installs for the current user only, so it needs no administrator rights.
   - **What's left for tsc:** it only type-checks the Electron side now.
 - **Only built files go in** ([electron-builder.yml](../apps/desktop/electron-builder.yml)):
   `dist/renderer`, `dist/electron` and `package.json`. No sources and no tests.
-- **Electron's version is pinned** (`44.5.1`, not `^44.5.1`). The installer contains Electron
+- **Electron's version is pinned** (`44.13.3`, not `^44.13.3`). The installer contains Electron
   itself, so it must be the exact version we tested; electron-builder refuses a range.
 - **The icon** is [build/icon.svg](../apps/desktop/build/icon.svg), turned into `icon.png` by
   Electron itself (`npx electron scripts/make-icon.cjs`).
