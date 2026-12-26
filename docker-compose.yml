@@ -53,7 +53,7 @@ services:
   migrate:
     build: .
     image: circuitlab
-    command: ["npm", "run", "migrate", "--workspace", "@circuitlab/database"]
+    command: ["node_modules/.bin/prisma", "migrate", "deploy", "--config", "packages/database/prisma.config.ts"]
     environment:
       DATABASE_URL: postgresql://circuitlab:${POSTGRES_PASSWORD:-circuitlab}@postgres:5432/circuitlab
     depends_on:

@@ -59,7 +59,7 @@ They start in order, and each waits until what it needs is *healthy*, not just s
 ### One image, three jobs
 
 `migrate`, `api` and `worker` all run the same image, built by one Dockerfile. Only the command
-differs: `npm run migrate`, `node apps/api/dist/main.js`, `node apps/api/dist/worker.js`. One
+differs: `prisma migrate deploy`, `node apps/api/dist/main.js`, `node apps/api/dist/worker.js`. One
 build, and the three can never disagree about which version of the code they run.
 
 ### The worker is its own container
@@ -89,6 +89,9 @@ without touching the API.
     packages such as `argon2` need separate builds for. Debian is the safe default.
 - **It runs as the `node` user, not root.** If someone ever broke into the API, they wouldn't
   have root rights in the container.
+- **npm is deleted from the final image.** Nothing in there is started through it: Node runs the API and
+  the worker directly, and `migrate` calls Prisma's own command. The packages npm brings along had 22 of
+  the 31 serious holes that a security scan of the image found in December 2026.
 
 ### Stopping gracefully
 

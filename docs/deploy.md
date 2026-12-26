@@ -325,5 +325,19 @@ Nothing here is specific to one provider. Any platform that runs a Dockerfile ca
 worker from the same image (`node apps/api/dist/main.js` and `node apps/api/dist/worker.js`) with the
 environment variables of [the README](../README.md#running-the-api): a managed PostgreSQL for
 `DATABASE_URL`, a managed Redis for `REDIS_URL`, a `JWT_SECRET`, `TRUST_PROXY=1` behind the platform's
-own proxy, and a migration run (`npm run migrate -w @circuitlab/database`) before each release. That
-route is **not tested**.
+own proxy, and a migration run (the command of `migrate` in
+[docker-compose.yml](../docker-compose.yml)) before each release. That route is **not tested**.
+
+## On the GitOps platform
+
+Every push to `main` that passes the tests is also deployed to the
+[GitOps platform](https://github.com/Nameless770/GitOps), a small Kubernetes server on the owner's own
+computer. There it runs at http://circuitlab.localhost:8090, with a health check, an alert and a dashboard.
+That address works on that computer only: it doesn't put CircuitLab online.
+
+- **What runs there** is in one file, [sites/circuitlab.yaml](https://github.com/Nameless770/GitOps/blob/main/sites/circuitlab.yaml):
+  the API, the worker, PostgreSQL and Redis, as in [docker-compose.yml](../docker-compose.yml).
+- **Which version runs** is on this repository's branch `deploy`, one commit per release. `git revert`
+  there brings the previous version back. Migrations are not undone by that.
+- **A security scan can stop a release.** It fails on a serious hole that has a fix: update the package it
+  names. [.trivyignore](../.trivyignore) lists the ones that can't be updated yet, and why they do no harm.

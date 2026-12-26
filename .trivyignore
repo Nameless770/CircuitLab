@@ -1,0 +1,8 @@
+# Holes that the security scan of the image may pass over. Both are in packages that Prisma's command
+# line tool brings along, in exactly these versions. It only runs to apply our own migrations, so
+# nothing that a visitor sends ever reaches it. Look again when Prisma is updated.
+
+# effect: a slow regular expression. Prisma reads prisma.config.ts with it.
+CVE-2026-121707
+# mysql2: SQL injection in the MySQL driver, which a PostgreSQL project never loads.
+CVE-2026-139877

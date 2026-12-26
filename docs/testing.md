@@ -324,14 +324,18 @@ confusing way to find out). The badge at the top of the README shows the last re
 | --- | --- |
 | Tests | `npm ci` (the versions in the lockfile), `npm test`, `npm run db:check`, `npm run lint:api` |
 | Docker image and Compose files | `docker build`; `docker compose config` for the development setup and the production one; then the image is started with no database and asked for `/health`, `/docs` and `/openapi.json`; then `scripts/check-copies.mjs` starts the production setup with several API copies behind Caddy and checks it (a few minutes) |
+| Deploy | Only on `main`, and only if the other two passed: scans the image for known security holes, publishes it, and deploys it to the GitOps platform ([deploy.md](deploy.md#on-the-gitops-platform)) |
 
 - **Docker is already on those machines,** so the tests start the same Redis and PostgreSQL containers as
   on a laptop.
 - **Electron isn't downloaded** (`ELECTRON_SKIP_BINARY_DOWNLOAD`): the desktop app's unit tests never start
   it.
-- **A newer commit cancels** the older run on its branch, and the workflow can only read the repository.
+- **A newer commit cancels** the older run on its branch.
+- **Only the Deploy job can write:** the image to GitHub's container registry, and its version to the branch
+  `deploy`. The other two can only read the repository.
 - **Not run there:** the desktop app's end-to-end tests (they drive a real window: `npm run e2e:desktop`,
-  but their `tsc` check is part of `npm test`), the load scripts (`scripts/load`), and a real deployment.
+  but their `tsc` check is part of `npm test`), the load scripts (`scripts/load`), and the setup of
+  [deploy.md](deploy.md) on a real server.
 
 **Checked on Linux before it existed.** The project is developed on Windows, and its tests had only ever
 run there. So the `tests` job was simulated: a Linux container with Node 24, 4 CPUs and access to Docker,

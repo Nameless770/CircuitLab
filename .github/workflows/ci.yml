@@ -1,5 +1,6 @@
 # Continuous integration: on every push to main, and on every pull request, GitHub builds the
-# project on a fresh Linux machine and runs everything that can be checked without a person.
+# project on a fresh Linux machine and runs everything that can be checked without a person. What
+# passes on main is then deployed to the GitOps platform.
 # docs/testing.md explains the tests; the badge at the top of the README shows the result.
 
 name: CI
@@ -14,7 +15,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# The workflow only reads the code. (Nothing here needs to write to the repository.)
+# The jobs only read the code. The one that deploys says for itself what it may write.
 permissions:
   contents: read
 
@@ -92,3 +93,15 @@ jobs:
           node-version: 24
       - name: Several API copies behind Caddy
         run: node scripts/check-copies.mjs --no-build
+
+  # The platform's own workflow builds the image, scans it for known security holes, publishes it, and
+  # commits its version to this repository's branch "deploy", which the platform follows
+  # (docs/deploy.md, "On the GitOps platform").
+  deploy:
+    name: Deploy
+    needs: [tests, docker]
+    if: github.event_name == 'push'
+    uses: Nameless770/GitOps/.github/workflows/release.yml@main
+    permissions:
+      contents: write # that branch
+      packages: write # the image, on ghcr.io

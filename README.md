@@ -448,7 +448,8 @@ development.
 - **Coverage:** 95% of statements.
 - **Continuous integration:** GitHub Actions runs the tests, the migrations check, the contract lint and a
   Docker build on every push and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)); the
-  badge at the top shows the result.
+  badge at the top shows the result. What passes on `main` is scanned for security holes and deployed to the
+  [GitOps platform](docs/deploy.md#on-the-gitops-platform).
 
 ## Design patterns
 
@@ -526,10 +527,9 @@ format, and what the worker pool does when it is busy.
   - The API and the database package need 22.18 or later, for Prisma 7.
   - The tests need 22.12 or later, for Vitest 5.
   - Development uses Node 24.
-- **Prisma is pinned to 7.10.0,** the latest stable release. npm's `latest` tag points at an 8.0
-  release candidate. `npm audit` reports advisories in the Prisma CLI's own dependencies
-  (`deepmerge-ts`, and `mysql2`, which a PostgreSQL project never loads); its suggested fix is
-  downgrading to Prisma 6.
+- **Prisma is pinned to 7.10.1,** the latest release of Prisma 7. `npm audit` reports serious advisories in
+  the Prisma CLI's own dependencies: `mysql2`, which a PostgreSQL project never loads, and `effect`, which only
+  reads `prisma.config.ts`. Prisma pins both, so they wait for its next release ([.trivyignore](.trivyignore)).
 - **Passwords use the `argon2` package,** which ships prebuilt native binaries and handles the
   standard hash format. Node 24 also has a built-in `crypto.argon2`, but it returns raw bytes,
   leaving that format to the caller.

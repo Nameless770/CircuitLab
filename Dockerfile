@@ -6,8 +6,10 @@
 
 # Debian slim with Node.js 24 (the API needs Node 22.18 or later, for Prisma 7).
 FROM node:24-slim AS base
-# Prisma's migration engine needs OpenSSL, which the slim image leaves out.
+# Prisma's migration engine needs OpenSSL, which the slim image leaves out. The upgrade brings security
+# fixes that the image doesn't have yet.
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends openssl \
  && rm -rf /var/lib/apt/lists/*
 # npm would otherwise check online for a newer npm every time it runs a script.
@@ -45,6 +47,9 @@ RUN npm prune --omit=dev
 # ---------------------------------------------------------------------------------------------
 FROM base AS runtime
 ENV NODE_ENV=production
+# Nothing in here is started through npm, and the packages it brings along are most of what a security
+# scan of this image finds.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build --chown=node:node /app /app
 # Not root: if the app were ever broken into, the attacker wouldn't be root in the container.
 USER node
