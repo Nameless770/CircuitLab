@@ -1,5 +1,6 @@
 import { once } from "node:events";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -139,7 +140,8 @@ export const test = base.extend<TestFixtures & E2EOptions, WorkerFixtures>({
     const servers = saveServers ? { apiUrl: api.url, assistantUrl: ollama.url, assistantModel: "other-model:3b" } : {};
     writeFileSync(path.join(dir, "settings.json"), JSON.stringify({ ...servers, ...settings }));
     await use(dir);
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // Not rmSync: on Windows it fails at once, without its retries, while another program still holds a file.
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   },
 
   launch: async ({ packaged, profileDir }, use) => {
